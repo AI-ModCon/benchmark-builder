@@ -263,9 +263,19 @@ def expected_calibration_error(y_true, y_prob, n_bins=10):
     everywhere, which drops p == 1.0 from every bin; the two agree whenever no probability
     is exactly 1.0.) This is the calibration of the positive-class probability, not the
     "top-label confidence" ECE used for multi-class models; say which one the benchmark
-    reports."""
+    reports. Raises ValueError if either array is empty or the two arrays have
+    different shapes: ECE is undefined when there are no paired predictions,
+    and a missing evaluation is not a calibration error of zero."""
     y_true = np.asarray(y_true, dtype=float)
     y_prob = np.asarray(y_prob, dtype=float)
+    if y_true.size == 0 or y_prob.size == 0:
+        raise ValueError(
+            "expected_calibration_error: y_true and y_prob must be non-empty"
+        )
+    if y_true.shape != y_prob.shape:
+        raise ValueError(
+            "expected_calibration_error: y_true and y_prob must have the same shape"
+        )
     edges = np.linspace(0.0, 1.0, n_bins + 1)
     idx = np.clip(np.searchsorted(edges, y_prob, side="right") - 1, 0, n_bins - 1)
     ece, mce, n = 0.0, 0.0, len(y_true)
