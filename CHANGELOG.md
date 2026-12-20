@@ -4,6 +4,13 @@
 
 All changes since the first version, newest first.
 
+### Calibration input check
+
+- `scripts/metrics.py`: `expected_calibration_error` raises `ValueError` when
+  `y_true` or `y_prob` is empty, or when the two arrays have different shapes.
+  Empty input previously returned ECE 0 and MCE 0. A probability of exactly 1.0
+  is still counted in the last bin.
+
 ### Public-release fixes (2026-10-29)
 
 From the review in issue #7 (AI-ModCon/benchmark-builder):
